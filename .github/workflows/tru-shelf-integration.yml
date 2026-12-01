@@ -33,3 +33,10 @@ jobs:
           python tests/verify_source_identity.py "$baseline/$PROPOSAL_DIR/SOURCE-IDENTITY.json"
       - name: Run Shelf and Portal integration tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Verify implementation SHA-256 values
+        run: |
+          printf '%s  %s\n' 'df3063b690f9814ae8e918095ee9e5a6349e55d3369d7e43df658aa42ae0c28c' 'index.html' | sha256sum -c -
+          printf '%s  %s\n' '1bb4af3aaca623dab1fc4deb7fc80d1f1b359ac87b16c27df4569be40b302158' 'portal/index.html' | sha256sum -c -
+          printf '%s  %s\n' 'c2a26a0fc65cf8c7b4aa8b1f5fec57be06415e327b6f7f6aaa07714d5edc6e9e' 'tests/test_shelf_integration.py' | sha256sum -c -
+          printf '%s  %s\n' '303f2ebac097d8937393295703c43a7eea8cfb69db41b201e1038ecd52efd54f' 'tests/verify_source_identity.py' | sha256sum -c -
