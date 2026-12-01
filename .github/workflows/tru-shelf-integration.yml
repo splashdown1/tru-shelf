@@ -27,8 +27,8 @@ jobs:
           baseline="$(mktemp -d)"
           git archive "$BASELINE_COMMIT" | tar -x -C "$baseline"
           mkdir -p "$baseline/$PROPOSAL_DIR"
-          git show "origin/$PROPOSAL_BRANCH:$PROPOSAL_DIR/MANIFEST.json" > "$baseline/$PROPOSAL_DIR/MANIFEST.json"
-          git show "origin/$PROPOSAL_BRANCH:$PROPOSAL_DIR/SOURCE-IDENTITY.json" > "$baseline/$PROPOSAL_DIR/SOURCE-IDENTITY.json"
+          git show "FETCH_HEAD:$PROPOSAL_DIR/MANIFEST.json" > "$baseline/$PROPOSAL_DIR/MANIFEST.json"
+          git show "FETCH_HEAD:$PROPOSAL_DIR/SOURCE-IDENTITY.json" > "$baseline/$PROPOSAL_DIR/SOURCE-IDENTITY.json"
           (cd "$baseline" && python tools/tru_shelf.py check "$PROPOSAL_DIR")
           python tests/verify_source_identity.py "$baseline/$PROPOSAL_DIR/SOURCE-IDENTITY.json"
       - name: Run Shelf and Portal integration tests
