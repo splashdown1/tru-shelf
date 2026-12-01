@@ -26,6 +26,15 @@ Two engines sit above the cards:
 | [**tru-breath**](https://github.com/splashdown1/tru-breath) | Simple field rules for breath and quiet recovery | On Shelf |
 | [**tru-prayer**](https://github.com/splashdown1/tru-prayer) | Fixed KJV texts only (Lord’s Prayer, Psalm 23, Psalm 91, short passages). No generation | On Shelf |
 | [**tru-hydro**](https://github.com/splashdown1/tru-hydro) | Hydroponic growing: setup, light, water, nutrients, steps to fruit or flower | On Shelf |
+| [**tru-cloud**](https://github.com/splashdown1/tru-cloud) | Observational cloud classification only. No forecast | On Shelf |
+| [**tru-lashing**](https://github.com/splashdown1/tru-lashing) | Square, diagonal, shear, round lashings | On Shelf |
+| [**tru-seed**](https://github.com/splashdown1/tru-seed) | Seed storage & viability rules only. No growing advice | On Shelf |
+
+### Tools
+
+| Tool | Focus | Status |
+|:-----|:------|:-------|
+| [**tru-forge**](https://github.com/splashdown1/tru-forge) | Local code store & file maker. Offline. Optional GitHub push | On Shelf |
 
 Full list of lanes is below.
 
@@ -73,6 +82,10 @@ Full list of lanes is below.
 - Tide — rule of twelfths, slack, flood/ebb. No live tables.
 - Prayer — fixed KJV texts only. No generation.
 - Hydro — hydroponic setup, light, nutrients, steps to fruit or flower
+- Cloud — observational cloud types only
+- Lashing — square, diagonal, shear, round
+- Seed — storage and viability rules only
+- Forge — local code store and file maker
 
 ## Not lanes
 
