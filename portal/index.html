@@ -39,7 +39,8 @@ footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 <main>
 <div class="searchbox"><label for="index-search">Type to search</label><input id="index-search" type="search" placeholder="Try: prayer, hitch, heat, tide, breath, shelter…" autocomplete="off"><div id="search-status" class="search-status" role="status"></div></div>
 <section id="engines" class="section" data-index-section><h2><span>01</span> · Start here</h2><p class="section-intro">Current public doors.</p><div id="engines-out" class="grid"></div></section>
-<section id="lanes" class="section" data-index-section><h2><span>03</span> · Field doors and tools</h2><p class="section-intro">Stand-alone offline lanes. New: Hitch, Heat, Tide, Breath, Prayer.</p><div id="lanes-out" class="grid"></div></section>
+<section id="tools" class="section" data-index-section><h2><span>02</span> · Tools</h2><p class="section-intro">Local tools; not field-answer lanes.</p><div id="tools-out" class="grid"></div></section>
+<section id="lanes" class="section" data-index-section><h2><span>03</span> · Field doors</h2><p class="section-intro">Stand-alone offline field cards. Cloud, Lashing, and Seed are bounded field doors.</p><div id="lanes-out" class="grid"></div></section>
 <footer><p><a href="../">Back to TRU Shelf</a> · <a href="https://github.com/splashdown1/tru-shelf" target="_blank" rel="noopener">Source</a></p></footer>
 </main>
 <script>
@@ -88,11 +89,18 @@ const LANES=[
 {n:"Salt",w:"Draws water out. Seawater is not a drink. No cure schedule.",u:"https://github.com/splashdown1/tru-salt",p:"https://splashdown1.github.io/tru-salt/"},
 {n:"Quiet",w:"Light, sound, smoke. What gives you away. Not a sentry manual.",u:"https://github.com/splashdown1/tru-quiet",p:"https://splashdown1.github.io/tru-quiet/"},
 {n:"Fish",w:"Where they hold, bait, line. No poison.",u:"https://github.com/splashdown1/tru-fish",p:"https://splashdown1.github.io/tru-fish/"}
+,
+{n:"Cloud",w:"Observational cloud classification only. No forecast.",u:"https://github.com/splashdown1/tru-cloud",p:"https://splashdown1.github.io/tru-cloud/"},
+{n:"Lashing",w:"Square, diagonal, shear, and round lashings. No load ratings or rigging certification.",u:"https://github.com/splashdown1/tru-lashing",p:"https://splashdown1.github.io/tru-lashing/"},
+{n:"Seed",w:"Seed storage and viability rules only. No planting or growing advice.",u:"https://github.com/splashdown1/tru-seed",p:"https://splashdown1.github.io/tru-seed/"}
 ];
 const ENGINES=[
 {k:"CURRENT DOOR",n:"TRU Shelf",w:"Public index of independent offline lanes.",p:"../",u:"https://github.com/splashdown1/tru-shelf"},
 {k:"CURRENT SCRIPTURE ENGINE",n:"Canonbound",w:"KJV Scripture and canon-bound study, offline.",p:"https://splashdown1.github.io/tru-canonbound/",u:"https://github.com/splashdown1/tru-canonbound"},
 {k:"CURRENT FIELD ENGINE",n:"Lifeline",w:"Source-bound survival and first aid from FM 21-76 and FM 21-11.",p:"https://splashdown1.github.io/tru-lifeline/",u:"https://github.com/splashdown1/tru-lifeline"}
+];
+const TOOLS=[
+{k:"TOOL",n:"Forge",w:"Local code store and file maker. Offline; optional GitHub push.",p:"https://splashdown1.github.io/tru-forge/",u:"https://github.com/splashdown1/tru-forge"}
 ];
 function projectCard(item,kind){
   const links=[];
@@ -102,6 +110,7 @@ function projectCard(item,kind){
   return `<article class="card index-card" data-search="${search.replace(/"/g,"")}"><div class="k">${item.k||kind||"LANE"}</div><div class="big">${item.n||""}</div><div class="desc">${item.w||""}</div><div class="src">${links.join(" · ")}</div></article>`;
 }
 document.getElementById("engines-out").innerHTML=ENGINES.map(i=>projectCard(i,"ENGINE")).join("");
+document.getElementById("tools-out").innerHTML=TOOLS.map(i=>projectCard(i,"TOOL")).join("");
 document.getElementById("lanes-out").innerHTML=LANES.map(i=>projectCard({k:"FIELD DOOR",...i},"LANE")).join("");
 const searchInput=document.getElementById("index-search");
 const searchStatus=document.getElementById("search-status");
