@@ -90,9 +90,9 @@ const LANES=[
 {n:"Quiet",w:"Light, sound, smoke. What gives you away. Not a sentry manual.",u:"https://github.com/splashdown1/tru-quiet",p:"https://splashdown1.github.io/tru-quiet/"},
 {n:"Fish",w:"Where they hold, bait, line. No poison.",u:"https://github.com/splashdown1/tru-fish",p:"https://splashdown1.github.io/tru-fish/"}
 ,
-{n:"Cloud",w:"Observational cloud classification only. No forecast.",u:"https://github.com/splashdown1/tru-cloud",p:"https://splashdown1.github.io/tru-cloud/"},
-{n:"Lashing",w:"Square, diagonal, shear, and round lashings. No load ratings or rigging certification.",u:"https://github.com/splashdown1/tru-lashing",p:"https://splashdown1.github.io/tru-lashing/"},
-{n:"Seed",w:"Seed storage and viability rules only. No planting or growing advice.",u:"https://github.com/splashdown1/tru-seed",p:"https://splashdown1.github.io/tru-seed/"}
+{n:"Cloud",w:"Observational cloud classification only. No forecast.",t:"cloud cloud type cloud classification cirrus cumulus stratus cumulonimbus",u:"https://github.com/splashdown1/tru-cloud",p:"https://splashdown1.github.io/tru-cloud/"},
+{n:"Lashing",w:"Square, diagonal, shear, and round lashings. No load ratings or rigging certification.",t:"lashing square lashing diagonal lashing shear lashing round lashing",u:"https://github.com/splashdown1/tru-lashing",p:"https://splashdown1.github.io/tru-lashing/"},
+{n:"Seed",w:"Seed storage and viability rules only. No planting or growing advice.",t:"seed storage seed viability seed lifespan storage conditions",u:"https://github.com/splashdown1/tru-seed",p:"https://splashdown1.github.io/tru-seed/"}
 ];
 const ENGINES=[
 {k:"CURRENT DOOR",n:"TRU Shelf",w:"Public index of independent offline lanes.",p:"../",u:"https://github.com/splashdown1/tru-shelf"},
@@ -106,7 +106,7 @@ function projectCard(item,kind){
   const links=[];
   if(item.p) links.push(`<a href="${item.p}" target="_blank" rel="noopener">Open</a>`);
   if(item.u) links.push(`<a href="${item.u}" target="_blank" rel="noopener">Source</a>`);
-  const search=[item.k||"",item.n||"",item.w||"",kind||""].join(" ").toLowerCase();
+  const search=[item.t||"",item.k||"",item.n||"",item.w||"",kind||""].join(" ").toLowerCase();
   return `<article class="card index-card" data-search="${search.replace(/"/g,"")}"><div class="k">${item.k||kind||"LANE"}</div><div class="big">${item.n||""}</div><div class="desc">${item.w||""}</div><div class="src">${links.join(" · ")}</div></article>`;
 }
 document.getElementById("engines-out").innerHTML=ENGINES.map(i=>projectCard(i,"ENGINE")).join("");
