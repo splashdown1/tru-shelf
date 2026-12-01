@@ -13,7 +13,7 @@ for item in manifest["sources"]:
     with urllib.request.urlopen(url, timeout=30) as response:
         data = response.read()
     sha256 = hashlib.sha256(data).hexdigest()
-    git_blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+    git_blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
     ok = sha256 == item["sha256"] and git_blob == item["git_blob_sha"]
     print(f"{'PASS' if ok else 'FAIL'} {item['repository']}@{item['commit']}:{item['path']} sha256={sha256} git_blob={git_blob}")
     if not ok:
