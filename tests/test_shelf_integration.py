@@ -24,6 +24,8 @@ class ShelfIntegrationTests(unittest.TestCase):
         self.assertNotIn('n:"Forge"', lanes.group(1))
         for name in ("Cloud", "Lashing", "Seed"):
             self.assertIn(f'n:"{name}"', lanes.group(1))
+        for term in ("cirrus", "cumulus", "stratus", "cumulonimbus", "square lashing", "diagonal lashing", "shear lashing", "round lashing", "seed viability", "seed lifespan", "storage conditions"):
+            self.assertIn(term, lanes.group(1))
         self.assertIn('id="tools"', PORTAL)
         self.assertIn('id="tools-out"', PORTAL)
         self.assertIn('id="lanes-out"', PORTAL)
