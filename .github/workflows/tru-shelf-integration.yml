@@ -1,0 +1,35 @@
+name: TRU Shelf integration checks
+
+on:
+  push:
+    branches:
+      - implementation/forge-shelf-door-phases-a-b-c-2026-12-01
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  shelf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify original proposal baseline (local Git history only)
+        env:
+          BASELINE_COMMIT: 0d6345f6ee8191b33a11485b91e854d29e41f8d6
+          PROPOSAL_DIR: proposals/2026-12-01-162524-tru-forge-shelf-integration-contract
+        run: |
+          baseline="$(mktemp -d)"
+          git archive "$BASELINE_COMMIT" | tar -x -C "$baseline"
+          mkdir -p "$baseline/$PROPOSAL_DIR"
+          cp tests/fixtures/MANIFEST.json "$baseline/$PROPOSAL_DIR/MANIFEST.json"
+          (cd "$baseline" && python tools/tru_shelf.py check "$PROPOSAL_DIR")
+      - name: Verify pinned source identities from local files only
+        run: python tests/verify_source_identity.py tests/fixtures/SOURCE-IDENTITY.json
+      - name: Run Shelf and Portal integration tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Report exact implementation SHA-256 values
+        run: sha256sum index.html portal/index.html tests/test_shelf_integration.py tests/verify_source_identity.py
