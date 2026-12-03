@@ -1,0 +1,64 @@
+{
+  "schema": "tru-source-identity-v1",
+  "captured_at": "2026-12-01T16:25:24Z",
+  "hash_algorithm": "SHA-256",
+  "shelf_baseline_commit": "0d6345f6ee8191b33a11485b91e854d29e41f8d6",
+  "sources": [
+    {
+      "repository": "splashdown1/tru-forge",
+      "path": "index.html",
+      "commit": "603c72f6eb9028736b5924ead2374f3cd3a6e3d6",
+      "git_blob_sha": "62d071a7c0e83a3b2173f42d1ae9ae53e7b6a7cc",
+      "sha256": "30d4dd32ead2da12ac22a17c4caf329732009a42d99ca8cab3a9b7e781f95ea2",
+      "classification": "tool"
+    },
+    {
+      "repository": "splashdown1/tru-cloud",
+      "path": "index.html",
+      "commit": "9c513f41462a137e60dec0f6db2ff3d1da379715",
+      "git_blob_sha": "8a55854ed9a2ac4a69e3b0bcb5070d45dd08b87e",
+      "sha256": "67e92f2b360b55a97bfa90a7e09c5f930ee5bbc5e6a52dae5bfed8f874ee8afa",
+      "classification": "field-door"
+    },
+    {
+      "repository": "splashdown1/tru-lashing",
+      "path": "index.html",
+      "commit": "3f8579e4864cbc567c46700f0969e5693db11fca",
+      "git_blob_sha": "35e3b6bd9dc2bc61ac2ea68937f13a55b1f091ea",
+      "sha256": "4d26ff9976f865224751445ba124967dcc4880ebfe31de8750f59f7c7671223b",
+      "classification": "field-door"
+    },
+    {
+      "repository": "splashdown1/tru-seed",
+      "path": "index.html",
+      "commit": "a57ace3c70a453ca6dcaf74317d3850062707c08",
+      "git_blob_sha": "0f894bbb248a5d91b900eb5fc76825ca6e24b5f7",
+      "sha256": "140c84c7c3ff75b3b144bb121861283914d1569c7425ad48ea98289c2ce66078",
+      "classification": "field-door"
+    },
+    {
+      "repository": "splashdown1/tru-shelf",
+      "path": "index.html",
+      "commit": "0d6345f6ee8191b33a11485b91e854d29e41f8d6",
+      "git_blob_sha": "137d7e99565bd3e1992e117e49dc797df561d4ee",
+      "sha256": "ed63a967f49635985be1fb90a302362438e358ede449009fa7000f8ca4afe1de",
+      "classification": "directory-baseline"
+    },
+    {
+      "repository": "splashdown1/tru-shelf",
+      "path": "portal/index.html",
+      "commit": "0d6345f6ee8191b33a11485b91e854d29e41f8d6",
+      "git_blob_sha": "72cf2bad1e74be486bde8cf334e4d81badf1f81e",
+      "sha256": "7a8dc9719397cabef89aeb19f2db972e826543519494537fb5ba3067e951402e",
+      "classification": "search-index-baseline"
+    },
+    {
+      "repository": "splashdown1/tru-door",
+      "path": "index.html",
+      "commit": "d1741b8db31c385a91748dbaf8da67dde8671361",
+      "git_blob_sha": "0b77d51286d1f9410e11f4459a9a32069e729d03",
+      "sha256": "3d667e0496bfb0402c93d9a490c13dbff7dc37b18c113554ba0e248896fe0d9a",
+      "classification": "router-baseline"
+    }
+  ]
+}
