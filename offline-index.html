@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>TRU Shelf — Offline Index</title>
+<style>
+:root{color-scheme:dark;--bg:#10140f;--ink:#e7f0dc;--muted:#a8b89a;--line:#35432d;--accent:#c6d86a;--card:#1a2216}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}main{max-width:1000px;margin:auto;padding:24px 16px 48px}h1{font-size:clamp(24px,5vw,36px);font-weight:normal;letter-spacing:.08em;margin:0}h1 span{color:var(--accent)}p{color:var(--muted)}label{display:block;color:var(--accent);margin:18px 0 6px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#0b0f09;color:var(--ink);font:inherit}input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.status{min-height:1.5em;color:var(--muted);font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card)}th,td{text-align:left;vertical-align:top;padding:10px;border:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--accent);font-weight:normal}code{font:13px/1.4 ui-monospace,monospace}.flag{font-weight:bold}.gap{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}@media(max-width:700px){table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}tr{border:1px solid var(--line);margin:0 0 12px}td{border:0;border-bottom:1px solid var(--line)}td:last-child{border:0}td::before{content:attr(data-label) " · ";color:var(--accent)}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>TRU <span>SHELF</span> · OFFLINE INDEX</h1><p>Fixed local index. Search reads only the packed records below. No network access is used or needed.</p></header>
+<label for="query">Search packed records</label>
+<input id="query" type="search" autocomplete="off" placeholder="Title, category, path, or source pointer">
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<div id="results"></div>
+<noscript><p class="gap">JavaScript is required to search this local index. not packed</p></noscript>
+</main>
+<script>
+"use strict";
+// Fixed records only. Availability means the referenced page is stored in this repository.
+const PACKED_ITEMS = [
+  { title: "TRU Shelf home", category: "Index", packedStatus: "packed", sourceWitnessPointer: "index.html (this repository)", offlineAvailability: true, localPath: "index.html" },
+  { title: "TRU Portal", category: "Index", packedStatus: "packed", sourceWitnessPointer: "portal/index.html (this repository)", offlineAvailability: true, localPath: "portal/index.html" },
+  { title: "TRU Quality and Audit", category: "Quality", packedStatus: "packed", sourceWitnessPointer: "quality/index.html (this repository)", offlineAvailability: true, localPath: "quality/index.html" },
+  { title: "TRU Door", category: "Lane index", packedStatus: "packed index record; lane page is not bundled here", sourceWitnessPointer: "README.md:97 (Not lanes → Door)", offlineAvailability: false, localPath: "not packed" },
+  { title: "TRU Rock", category: "KJV text lane", packedStatus: "packed index record; lane page is not bundled here", sourceWitnessPointer: "README.md:28 (Field cards → tru-rock)", offlineAvailability: false, localPath: "not packed" }
+];
+const queryInput = document.getElementById("query");
+const results = document.getElementById("results");
+const status = document.getElementById("status");
+function cell(label, value) {
+  const td = document.createElement("td");
+  td.dataset.label = label;
+  if (typeof value === "boolean") {
+    td.textContent = value ? "true — available in this repository" : "false — page not bundled";
+    td.className = "flag";
+  } else if (label === "Local path" || label === "Source witness pointer") {
+    const code = document.createElement("code");
+    code.textContent = value;
+    td.appendChild(code);
+  } else {
+    td.textContent = value;
+  }
+  return td;
+}
+function render() {
+  const q = queryInput.value.trim().toLocaleLowerCase();
+  const matches = PACKED_ITEMS.filter(item => !q || Object.values(item).some(value => String(value).toLocaleLowerCase().includes(q)));
+  results.replaceChildren();
+  if (!matches.length) {
+    const gap = document.createElement("p");
+    gap.className = "gap";
+    gap.textContent = "not packed";
+    results.appendChild(gap);
+    status.textContent = "No packed record matches this query.";
+    return;
+  }
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  ["Title", "Category", "Packed status", "Source witness pointer", "Offline availability", "Local path"].forEach(text => {
+    const th = document.createElement("th"); th.scope = "col"; th.textContent = text; headRow.appendChild(th);
+  });
+  thead.appendChild(headRow); table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  matches.forEach(item => {
+    const row = document.createElement("tr");
+    row.append(cell("Title", item.title), cell("Category", item.category), cell("Packed status", item.packedStatus), cell("Source witness pointer", item.sourceWitnessPointer), cell("Offline availability", item.offlineAvailability), cell("Local path", item.localPath));
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody); results.appendChild(table);
+  status.textContent = q ? matches.length + " packed record" + (matches.length === 1 ? "" : "s") + " matched." : PACKED_ITEMS.length + " fixed records.";
+}
+queryInput.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
