@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRU Forge — Local Code Store & File Maker</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --card: #1e222b;
+    --text: #e6e8ec;
+    --muted: #9aa3b2;
+    --accent: #7dd3fc;
+    --ok: #86efac;
+    --warn: #fcd34d;
+    --danger: #f87171;
+    --border: #2c3240;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 1rem;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 1.35rem; margin-bottom: 0.15rem; }
+  .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 800px) {
+    .grid { grid-template-columns: 270px 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.95rem;
+  }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.28rem;
+    margin-top: 0.65rem;
+  }
+  label:first-child { margin-top: 0; }
+  input, textarea, select {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  textarea {
+    min-height: 340px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+  button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--accent); color: #091018; border-color: var(--accent); }
+  button.ok { background: var(--ok); color: #09180e; border-color: var(--ok); }
+  button.warn { border-color: var(--warn); color: var(--warn); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  .file-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.55rem; max-height: 420px; overflow-y: auto; }
+  .file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.82rem;
+  }
+  .file-item.active { border-color: var(--accent); }
+  .file-name {
+    cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-all;
+    flex: 1;
+  }
+  .mini-btn { padding: 0.28rem 0.42rem; font-size: 0.72rem; }
+  .status {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--muted);
+    white-space: pre-wrap;
+  }
+  details { margin-top: 1rem; }
+  summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; font-weight: 600; }
+  .warning {
+    background: #2a2110;
+    border: 1px solid var(--warn);
+    color: #fde68a;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    margin: 0.6rem 0;
+  }
+  .meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; }
+</style>
+</head>
+<body>
+  <h1>TRU Forge</h1>
+  <p class="sub">Local code store &amp; file maker. Paste → store offline → download real files. Optional GitHub push. Zero backend.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <strong>Stored Files</strong>
+      <div class="row" style="margin-top:0.45rem;">
+        <button class="mini-btn" onclick="newFile()">+ New</button>
+        <button class="mini-btn" onclick="document.getElementById('importInput').click()">Import File</button>
+        <button class="mini-btn" onclick="exportPack()">Export Pack</button>
+        <button class="mini-btn" onclick="document.getElementById('packInput').click()">Import Pack</button>
+        <input id="importInput" type="file" style="display:none" onchange="importDiskFile(event)">
+        <input id="packInput" type="file" accept=".json,application/json" style="display:none" onchange="importPack(event)">
+      </div>
+      <div id="fileList" class="file-list"></div>
+      <div class="row">
+        <button class="mini-btn danger" onclick="clearAll()">Clear All</button>
+      </div>
+      <div class="meta" id="storeMeta"></div>
+    </div>
+
+    <div class="panel">
+      <label for="filename">Filename</label>
+      <input id="filename" type="text" placeholder="tru-cloud.html" value="">
+
+      <label for="codeArea">Code / Content</label>
+      <textarea id="codeArea" placeholder="Paste HTML, JS, JSON, or text here..."></textarea>
+
+      <div class="row">
+        <button class="primary" onclick="saveFile()">Save to Store</button>
+        <button class="ok" onclick="downloadCurrent()">Make &amp; Download</button>
+        <button onclick="shareCurrent()">Share / Save on iOS</button>
+        <button onclick="copyCurrent()">Copy Code</button>
+        <button onclick="duplicateCurrent()">Duplicate</button>
+      </div>
+
+      <details>
+        <summary>Optional: Push Directly to GitHub</summary>
+        <div class="warning">
+          Device config is stored separately from your file store and is never included in tru-forge-pack.json exports. Use a fine-scoped token (Contents: Read and write) for this repository only. Revoke tokens you no longer need. URL-hash tokens are memory-only and are stripped from the address bar immediately.
+        </div>
+        <label for="ghRepo">Repo (owner/repo)</label>
+        <input id="ghRepo" type="text" value="splashdown1/tru-forge" placeholder="owner/repo">
+
+        <label for="ghBranch">Branch</label>
+        <input id="ghBranch" type="text" value="main">
+
+        <label for="ghPath">Path in repo (defaults to filename)</label>
+        <input id="ghPath" type="text" placeholder="index.html">
+
+        <label for="ghToken">GitHub Token</label>
+        <input id="ghToken" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off">
+
+        <div class="row">
+          <button onclick="saveDeviceCfg()">Save Device Config</button>
+          <button class="danger" onclick="clearDeviceCfg()">Clear Device Config</button>
+          <button class="warn" onclick="pushToGitHub()">Push File to GitHub</button>
+        </div>
+      </details>
+
+      <div id="status" class="status">Ready. Files stay in this browser (localStorage).</div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "tru_forge_files_v1";
+const DEVICE_CFG_KEY = "tru_forge_device_cfg_v1";
+const DEFAULT_GITHUB_REPO = "splashdown1/tru-forge";
+let files = loadStore();
+let currentName = "";
+
+function loadDeviceCfg() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(DEVICE_CFG_KEY) || "{}");
+    document.getElementById("ghRepo").value = cfg.repo || DEFAULT_GITHUB_REPO;
+    document.getElementById("ghBranch").value = cfg.branch || "main";
+    document.getElementById("ghToken").value = cfg.token || "";
+  } catch (e) {
+    document.getElementById("ghRepo").value = DEFAULT_GITHUB_REPO;
+    document.getElementById("ghBranch").value = "main";
+  }
+}
+
+function saveDeviceCfg() {
+  const cfg = {
+    repo: document.getElementById("ghRepo").value.trim() || DEFAULT_GITHUB_REPO,
+    branch: document.getElementById("ghBranch").value.trim() || "main",
+    token: document.getElementById("ghToken").value.trim()
+  };
+  try {
+    localStorage.setItem(DEVICE_CFG_KEY, JSON.stringify(cfg));
+    setStatus("Saved GitHub device config separately from stored files.");
+  } catch (e) {
+    setStatus("Could not save device config: " + e.message);
+  }
+}
+
+function clearDeviceCfg() {
+  try {
+    localStorage.removeItem(DEVICE_CFG_KEY);
+  } catch (e) {}
+  document.getElementById("ghRepo").value = DEFAULT_GITHUB_REPO;
+  document.getElementById("ghBranch").value = "main";
+  document.getElementById("ghToken").value = "";
+  setStatus("Cleared saved GitHub device config and in-memory token.");
+}
+
+function loadHashToken() {
+  const hash = window.location.hash;
+  if (!hash || !/^#token=/.test(hash)) return;
+  try {
+    const params = new URLSearchParams(hash.slice(1));
+    const token = params.get("token") || "";
+    if (token) {
+      document.getElementById("ghToken").value = token;
+      setStatus("Loaded one-time GitHub token from URL into memory. It was not saved to device config.");
+    }
+  } finally {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
+function loadStore() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function persistStore() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+    updateMeta();
+  } catch (e) {
+    setStatus("Storage full or blocked. Export a pack and clear some files. " + e.message);
+  }
+}
+
+function updateMeta() {
+  const names = Object.keys(files);
+  const total = names.reduce((n, k) => n + (files[k] ? files[k].length : 0), 0);
+  document.getElementById("storeMeta").textContent =
+    names.length + " file" + (names.length === 1 ? "" : "s") + " · ~" + Math.round(total / 1024) + " KB";
+}
+
+function setStatus(msg) {
+  document.getElementById("status").textContent = msg;
+}
+
+function renderList() {
+  const list = document.getElementById("fileList");
+  const names = Object.keys(files).sort();
+  list.innerHTML = "";
+  if (!names.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:0.3rem 0;">No stored files yet. Paste code and click Save to Store.</div>';
+    updateMeta();
+    return;
+  }
+  names.forEach((name) => {
+    const row = document.createElement("div");
+    row.className = "file-item" + (name === currentName ? " active" : "");
+
+    const span = document.createElement("span");
+    span.className = "file-name";
+    span.textContent = name;
+    span.title = "Open";
+    span.onclick = () => openFile(name);
+
+    const del = document.createElement("button");
+    del.className = "mini-btn";
+    del.textContent = "×";
+    del.title = "Delete";
+    del.onclick = (e) => {
+      e.stopPropagation();
+      if (confirm("Delete \"" + name + "\" from local store?")) deleteFile(name);
+    };
+
+    row.appendChild(span);
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+  updateMeta();
+}
+
+function openFile(name) {
+  currentName = name;
+  document.getElementById("filename").value = name;
+  document.getElementById("codeArea").value = files[name] || "";
+  renderList();
+  setStatus("Loaded " + name + " (" + (files[name] || "").length + " chars).");
+}
+
+function newFile() {
+  currentName = "";
+  document.getElementById("filename").value = "";
+  document.getElementById("codeArea").value = "";
+  renderList();
+  setStatus("New buffer ready.");
+}
+
+function saveFile() {
+  const name = document.getElementById("filename").value.trim();
+  const content = document.getElementById("codeArea").value;
+  if (!name) {
+    setStatus("Enter a filename first (example: tru-cloud.html).");
+    return;
+  }
+  // simple rename support
+  if (currentName && currentName !== name && files[currentName] !== undefined) {
+    delete files[currentName];
+  }
+  files[name] = content;
+  currentName = name;
+  persistStore();
+  renderList();
+  setStatus("Saved " + name + " (" + content.length + " chars) to local store.");
+}
+
+function deleteFile(name) {
+  delete files[name];
+  persistStore();
+  if (currentName === name) {
+    const remaining = Object.keys(files);
+    if (remaining.length) openFile(remaining.sort()[0]);
+    else newFile();
+  }
+  renderList();
+  setStatus("Deleted " + name + ".");
+}
+
+function clearAll() {
+  if (!Object.keys(files).length) {
+    setStatus("Store is already empty.");
+    return;
+  }
+  if (!confirm("Clear ALL stored files from this browser? This cannot be undone.")) return;
+  files = {};
+  persistStore();
+  newFile();
+  setStatus("All local files cleared.");
+}
+
+function duplicateCurrent() {
+  const name = document.getElementById("filename").value.trim();
+  const content = document.getElementById("codeArea").value;
+  if (!name) {
+    setStatus("Nothing to duplicate.");
+    return;
+  }
+  let base = name.replace(/(\.[^.]+)?$/, "");
+  let ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
+  let candidate = base + "-copy" + ext;
+  let i = 2;
+  while (files[candidate]) {
+    candidate = base + "-copy" + i + ext;
+    i++;
+  }
+  files[candidate] = content;
+  persistStore();
+  openFile(candidate);
+  setStatus("Duplicated as " + candidate);
+}
+
+function importDiskFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    files[file.name] = String(reader.result || "");
+    persistStore();
+    openFile(file.name);
+    setStatus("Imported " + file.name + " into local store.");
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function exportPack() {
+  // Device GitHub credentials live under DEVICE_CFG_KEY and are intentionally excluded.
+  const pack = {
+    tru_forge_pack: 1,
+    exported: new Date().toISOString(),
+    files: files
+  };
+  const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tru-forge-pack.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setStatus("Exported pack with " + Object.keys(files).length + " file(s).");
+}
+
+function importPack(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || "{}"));
+      const incoming = data.files || data;
+      if (typeof incoming !== "object" || Array.isArray(incoming)) {
+        setStatus("Invalid pack format.");
+        return;
+      }
+      let added = 0;
+      for (const [name, content] of Object.entries(incoming)) {
+        if (typeof content === "string") {
+          files[name] = content;
+          added++;
+        }
+      }
+      persistStore();
+      renderList();
+      setStatus("Imported pack — " + added + " file(s) merged into local store.");
+    } catch (e) {
+      setStatus("Could not parse pack: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function getMimeType(name) {
+  const n = name.toLowerCase();
+  if (n.endsWith(".html") || n.endsWith(".htm")) return "text/html;charset=utf-8";
+  if (n.endsWith(".js") || n.endsWith(".mjs")) return "application/javascript;charset=utf-8";
+  if (n.endsWith(".json")) return "application/json;charset=utf-8";
+  if (n.endsWith(".css")) return "text/css;charset=utf-8";
+  if (n.endsWith(".md")) return "text/markdown;charset=utf-8";
+  if (n.endsWith(".txt")) return "text/plain;charset=utf-8";
+  return "text/plain;charset=utf-8";
+}
+
+function downloadCurrent() {
+  saveFile();
+  const name = document.getElementById("filename").value.trim();
+  if (!name) return;
+  const content = document.getElementById("codeArea").value;
+  const blob = new Blob([content], { type: getMimeType(name) });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setStatus("Download started for " + name + ".");
+}
+
+async function shareCurrent() {
+  saveFile();
+  const name = document.getElementById("filename").value.trim();
+  if (!name) return;
+  const content = document.getElementById("codeArea").value;
+  const file = new File([content], name, { type: getMimeType(name) });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      setStatus("Share sheet opened for " + name + ".");
+      return;
+    } catch (e) {
+      setStatus("Share cancelled or unavailable. Use Make & Download.");
+      return;
+    }
+  }
+  downloadCurrent();
+}
+
+async function copyCurrent() {
+  const content = document.getElementById("codeArea").value;
+  try {
+    await navigator.clipboard.writeText(content);
+    setStatus("Copied to clipboard.");
+  } catch (e) {
+    setStatus("Clipboard blocked. Select the text manually.");
+  }
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function pushToGitHub() {
+  saveFile();
+  const repo = document.getElementById("ghRepo").value.trim();
+  const branch = document.getElementById("ghBranch").value.trim() || "main";
+  const filename = document.getElementById("filename").value.trim();
+  const path = document.getElementById("ghPath").value.trim() || filename;
+  const token = document.getElementById("ghToken").value.trim();
+  const content = document.getElementById("codeArea").value;
+
+  if (!repo || !path || !token) {
+    setStatus("Need repo (owner/repo), path/filename, and a GitHub token.");
+    return;
+  }
+
+  setStatus("Checking existing file on GitHub...");
+  const apiUrl = "https://api.github.com/repos/" + repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+  const headers = {
+    "Authorization": "Bearer " + token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "Content-Type": "application/json"
+  };
+
+  try {
+    let sha;
+    const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(branch), { headers });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    } else if (getRes.status !== 404) {
+      const errText = await getRes.text();
+      setStatus("GitHub check failed (" + getRes.status + "): " + errText.slice(0, 160));
+      return;
+    }
+
+    const body = {
+      message: "Update " + path + " via TRU Forge",
+      content: toBase64Utf8(content),
+      branch
+    };
+    if (sha) body.sha = sha;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(body)
+    });
+
+    if (!putRes.ok) {
+      const errText = await putRes.text();
+      setStatus("Push failed (" + putRes.status + "): " + errText.slice(0, 180));
+      return;
+    }
+    setStatus("Pushed " + path + " → " + repo + " (" + branch + ").");
+  } catch (e) {
+    setStatus("Network error: " + e.message);
+  }
+}
+
+// boot
+loadDeviceCfg();
+loadHashToken();
+renderList();
+const keys = Object.keys(files);
+if (keys.length) openFile(keys.sort()[0]);
+else setStatus("Ready. Paste code, name the file, then Save to Store.");
+</script>
+</body>
+</html>
