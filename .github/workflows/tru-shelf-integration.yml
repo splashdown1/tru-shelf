@@ -3,9 +3,11 @@ name: TRU Shelf integration checks
 on:
   push:
     branches:
+      - main
       - implementation/forge-shelf-door-phases-a-b-c-2026-12-01
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
