@@ -9,9 +9,14 @@ VERIFIER = (ROOT / "tests/verify_source_identity.py").read_text(encoding="utf-8"
 
 class ShelfIntegrationTests(unittest.TestCase):
     def test_shelf_lists_field_doors_and_forge_as_tool(self):
-        for name in ("Cloud", "Lashing", "Seed"):
-            self.assertIn('"n":"' + name + '"', SHELF)
-        self.assertIn('"n":"Forge"', SHELF)
+        # The Shelf data is valid with either compact or pretty-printed JSON spacing.
+        # Assert the actual key/value pair rather than one serialization style.
+        for name in ("Cloud", "Lashing", "Seed", "Forge"):
+            with self.subTest(name=name):
+                self.assertRegex(
+                    SHELF,
+                    r'"n"\s*:\s*"' + re.escape(name) + r'"',
+                )
         for slug in ("tru-cloud", "tru-lashing", "tru-seed", "tru-forge"):
             self.assertIn("https://github.com/splashdown1/" + slug, SHELF)
             self.assertIn("https://splashdown1.github.io/" + slug + "/", SHELF)
